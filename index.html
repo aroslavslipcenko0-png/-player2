@@ -73,7 +73,8 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
   <div class="st-grid">
     <div class="st-card"><div class="mt">Время прослушивания</div><div class="st-val" id="th">0 мин</div></div>
     <div class="st-card"><div class="mt">Всего запусков</div><div class="st-val" id="tc">0</div></div>
-  </div>
+  </div>  <div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="ch" style="flex:1" onclick="expBk()">Скачать копию</button><label class="ch" style="flex:1;text-align:center">Восстановить<input type="file" id="bkin" accept=".json,application/json" hidden onchange="impBk(event)"></label></div>
+
   <div id="sbx" style="flex:1;overflow-y:auto"></div>
 </div>
 </main>
@@ -146,7 +147,10 @@ function dwA(){let qStr=(document.getElementById('sq')?.value||'').toLowerCase()
 function dwL(){document.getElementById('lbx').innerHTML=tr.map(t=>`<div class="r"><div class="inf" onclick="ply('all','${t.id}')"><div class="nm">${t.n}</div><div class="mt">В медиатеке</div></div><button type="button" class="ch" style="color:#ff453a" onclick="dl('${t.id}')">Удалить</button></div>`).join('')}
 function dwP(){document.getElementById('dplb').style.display=cp!=='all'?'block':'none';document.getElementById('pls').innerHTML=Object.entries(pl).map(([i,p])=>`<div class="pill ${i==cp?'on':''}" onclick="cp='${i}';dwP()">${p.n} (${p.ids.length})</div>`).join('');let a=(pl[cp]||pl.all).ids.map(x=>tr.find(y=>String(y.id)==String(x))).filter(Boolean);document.getElementById('pbx').innerHTML=a.map(t=>`<div class="r ${String(curT?.id)==String(t.id)?'on':''}"><div class="inf" onclick="ply('${cp}','${t.id}')"><div class="nm">${t.n}</div></div>${cp!=='all'?`<button type="button" class="ch" style="color:#ff453a" onclick="rmPl('${cp}','${t.id}')">✕</button>`:''}</div>`).join('')}
 function dwS(){let tt=tr.reduce((a,b)=>a+(b.s||0),0);let tc=tr.reduce((a,b)=>a+(b.c||0),0);document.getElementById('th').innerText=fmtSt(tt);document.getElementById('tc').innerText=tc;let s=[...tr].sort((a,b)=>(b.s||0)-(a.s||0));let mx=s.at(0)?.s||1;document.getElementById('sbx').innerHTML=s.map((t,i)=>`<div class="r"><div class="inf"><div class="nm">${i+1}. ${t.n}</div><div class="mt">${fmtSt(t.s)} • ${t.c||0} запусков</div><div class="pbar"><div class="pfill" style="width:${Math.min(100,Math.round(((t.s||0)/mx)*100))}%"></div></div></div></div>`).join('')}
-const fm=s=>`${Math.floor(s/60)<10?'0':''}${Math.floor(s/60)}:${Math.floor(s%60)<10?'0':''}${Math.floor(s%60)}`;
+const fm=s=>`${Math.floor(s/60)<10?'0':''}${Math.floor(s/60)}:${Math.floor(s%60)<10?'0':''}${Math.floor(s%60)}`;function expBk(){const bk={v:1,st:tr.map(t=>({n:t.n,s:t.s||0,c:t.c||0})),pl:Object.entries(pl).filter(x=>x.at(0)!=='all').map(([id,p])=>({n:p.n,tr:p.ids.map(tid=>tr.find(y=>String(y.id)===String(tid))?.n).filter(Boolean)}))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bk)],{type:'application/json'}));a.download='player-backup.json';a.click()}
+function expBk(){const bk={v:1,st:tr.map(t=>({n:t.n,s:t.s||0,c:t.c||0})),pl:Object.entries(pl).filter(x=>x.at(0)!=='all').map(([id,p])=>({n:p.n,tr:p.ids.map(tid=>tr.find(y=>String(y.id)===String(tid))?.n).filter(Boolean)}))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bk)],{type:'application/json'}));a.download='player-backup.json';a.click()}
+function impBk(e){const f=e.target.files.item(0);if(!f)return;const r=new FileReader();r.onload=()=>{try{const bk=JSON.parse(r.result);if(bk.st)bk.st.forEach(x=>{let t=tr.find(y=>y.n===x.n);if(t){t.s=Math.max(t.s||0,x.s||0);t.c=Math.max(t.c||0,x.c||0);svT(t)}});if(bk.pl)bk.pl.forEach(p=>{let ex=Object.values(pl).find(y=>y.n===p.n);if(!ex){let id='p'+Date.now()+Math.random().toString(36).slice(2,5);pl[id]={n:p.n,ids:new Array()};ex=pl[id]}p.tr.forEach(nm=>{let t=tr.find(y=>y.n===nm);if(t&&!ex.ids.some(z=>String(z)===String(t.id)))ex.ids.push(t.id)})});svP();dw();alert('Плейлисты и статистика успешно восстановлены!')}catch(err){alert('Ошибка чтения файла копии')}};r.readAsText(f);e.target.value=''}
+
 </script>
 </body>
 </html>
